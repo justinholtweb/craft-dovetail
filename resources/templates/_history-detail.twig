@@ -1,0 +1,11 @@
+{# Dovetail → History → one contract #}
+{% include 'dovetail/_styles' %}
+<div class="dovetail" id="dovetail-history-detail">
+  <craft-pane>
+    <p>{{ 'Published {date}. {breaking} breaking, {additive} additive, {cosmetic} cosmetic change(s) from the contract before it.'|t('dovetail', tally|merge({date: contract.publishedAt})) }}</p>
+    <p><a href="{{ cpUrl('dovetail/history/' ~ id, {download: 1}) }}">{{ 'Download JSON'|t('dovetail') }}</a></p>
+    {% if changes %}
+      {% include 'dovetail/_changes' with {changes: changes} only %}
+    {% endif %}
+  </craft-pane>
+</div>

@@ -1,9 +1,16 @@
 includes:
-    - vendor/craftcms/phpstan/phpstan.neon
+    - vendor/larastan/larastan/extension.neon
 
 parameters:
-    level: 4
+    level: 6
     paths:
         - src
-    excludePaths:
-        - src/templates
+        - database
+        - routes
+    ignoreErrors:
+        # The contract model is shared byte for byte with the Craft 5 line (bin/core-sync), which
+        # documents its array shapes in prose rather than PHPDoc generics.
+        -
+            identifier: missingType.iterableValue
+            paths:
+                - src/Contract/*

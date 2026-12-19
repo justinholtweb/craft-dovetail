@@ -6,10 +6,10 @@
  * real laravel-rust crate and go.laravel.com module.
  */
 
-use justinholtweb\dovetail\contract\Contract;
-use justinholtweb\dovetail\contract\FieldDef;
-use justinholtweb\dovetail\contract\Kind;
-use justinholtweb\dovetail\contract\TypeDef;
+use JustinHoltWeb\Dovetail\Contract\Contract;
+use JustinHoltWeb\Dovetail\Contract\FieldDef;
+use JustinHoltWeb\Dovetail\Contract\Kind;
+use JustinHoltWeb\Dovetail\Contract\TypeDef;
 
 $fields = static function(array $defs): array {
     $out = [];

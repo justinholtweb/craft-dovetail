@@ -1,0 +1,19 @@
+{# A graded list of contract changes. Expects `changes` (arrays from Change::toArray()). #}
+<table class="cp-table" id="dovetail-changes">
+  <thead><tr>
+    <th>{{ 'Change'|t('dovetail') }}</th><th>{{ 'Type'|t('dovetail') }}</th><th>{{ 'Effect'|t('dovetail') }}</th>
+  </tr></thead>
+  <tbody>
+  {% for change in changes %}
+    <tr data-severity="{{ change.severity }}">
+      <td>{{ change.message|md(inlineOnly=true) }}</td>
+      <td><code>{{ change.type }}</code></td>
+      <td>
+        <span class="sev sev--{{ change.severity }}"></span>
+        {{ {breaking: 'Breaking'|t('dovetail'), additive: 'Additive'|t('dovetail'), cosmetic: 'Cosmetic'|t('dovetail')}[change.severity] }}
+        {% if change.rebuildsTable %}<span class="light">· {{ 'rebuilds the table'|t('dovetail') }}</span>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>

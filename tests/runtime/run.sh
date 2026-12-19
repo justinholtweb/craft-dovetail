@@ -8,7 +8,7 @@
 # loaders run.
 #
 # Usage: tests/runtime/run.sh <ddev-project-dir> [rust|go|both]
-#   e.g. tests/runtime/run.sh ~/Sites/plugin-testing
+#   e.g. tests/runtime/run.sh ~/Sites/plugin-testing-craft6
 set -euo pipefail
 
 site=${1:?path to a DDEV project with Dovetail installed and published}
@@ -24,9 +24,9 @@ dburl="mysql://db:db@${dbhost}:3306/db"
 appkey="base64:$(head -c 32 /dev/urandom | base64)"
 
 # The site's published contract and generated code, made by the plugin inside the site.
-(cd "$site" && ddev exec php craft dovetail/contract/export) > "$work/contract.json"
-(cd "$site" && ddev exec php craft dovetail/generate rust) > "$work/dovetail.rs"
-(cd "$site" && ddev exec php craft dovetail/generate go) > "$work/dovetail.go"
+(cd "$site" && ddev exec php artisan dovetail:contract:export --no-ansi) > "$work/contract.json"
+(cd "$site" && ddev exec php artisan dovetail:generate rust --no-ansi) > "$work/dovetail.rs"
+(cd "$site" && ddev exec php artisan dovetail:generate go --no-ansi) > "$work/dovetail.go"
 
 docker run --rm -v "$here/../..":/app -v "$work":/work -w /app php:8.4-cli \
   php tests/runtime/checks.php /work/contract.json /work/dovetail_check.rs /work/dovetail_check.go

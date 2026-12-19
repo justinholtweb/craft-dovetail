@@ -1,7 +1,12 @@
 # Dovetail
 
-**A typed content contract for Craft CMS. Generate Laravel Rust and Laravel Go models from your
+**A typed content contract for Craft CMS 6. Generate Laravel Rust and Laravel Go models from your
 sections, entry types and field layouts, and read the content through read-only tables or JSON.**
+
+> [!WARNING]
+> This is Dovetail 6, for **Craft CMS 6, which is still in beta**. Craft 6's APIs can change
+> between betas, and so can this plugin's. **Use caution on production sites.** For Craft 5, use
+> Dovetail 5 (the `main` branch).
 
 Edit in Craft, serve from Rust. Dovetail turns your content model into a contract, publishes every
 entry into plain, typed, read-only tables (one per section and entry type, plus one for assets), and
@@ -56,25 +61,26 @@ a running app whether it was built against the contract the database holds.
 
 ## Requirements
 
-Craft CMS 5.3+ and PHP 8.2+. Generated code targets `laravel-rust` 0.4 (Rust 1.99+) and
+Craft CMS 6.0.0-beta.1 or later (beta) and PHP 8.5+. Dovetail 6 is a native Laravel plugin: it
+doesn't need `craftcms/yii2-adapter`. Generated code targets `laravel-rust` 0.4 (Rust 1.99+) and
 `go.laravel.com` v0.4 (Go 1.27+). Both frameworks are in beta.
 
 ## Installation
 
 ```sh
-composer require justinholtweb/craft-dovetail
-php craft plugin/install dovetail
+composer require justinholtweb/craft-dovetail:^6.0.0-beta.1
+php artisan craft:plugin:install dovetail
 ```
 
 ## Getting started
 
 1. **Publish.** Go to **Dovetail → Contract** and click **Publish contract**, or run
-   `php craft dovetail/contract/publish`. Dovetail creates `dovetail_<section>_<entry type>`
+   `php artisan dovetail:contract:publish`. Dovetail creates `dovetail_<section>_<entry type>`
    for each entry type and `dovetail_assets`, then fills them.
 2. **Generate.** Go to **Dovetail → Code** and download `dovetail.rs`, or run:
    ```sh
-   php craft dovetail/generate rust --output=../site-rs/src/models/dovetail.rs
-   php craft dovetail/generate go --output=../site-go/models/dovetail/dovetail.go
+   php artisan dovetail:generate rust --output=../site-rs/src/models/dovetail.rs
+   php artisan dovetail:generate go --output=../site-go/models/dovetail/dovetail.go
    ```
 3. **Wire it up (Rust).** Add `pub mod dovetail;` to `src/models/mod.rs`, then add these
    dependencies:
@@ -86,9 +92,9 @@ php craft plugin/install dovetail
    Point `DATABASE_URL` at Craft's database (`mysql://db:…@host/craft`). Dovetail has been
    verified end to end on MySQL. PostgreSQL goes through the same schema builder but hasn't been
    tested yet.
-4. **Keep it current.** Saves, moves and deletes reach the tables through Craft's queue. After a
-   deploy that changes the content model, run `php craft dovetail/contract/publish --yes` and
-   ship the regenerated code with it.
+4. **Keep it current.** Saves, moves and deletes reach the tables through Laravel's queue
+   (`php artisan queue:work`). After a deploy that changes the content model, run
+   `php artisan dovetail:contract:publish --yes` and ship the regenerated code with it.
 
 ### A read-only database user
 
@@ -111,8 +117,8 @@ entries, drafts and revisions are never published. Dates are stored in UTC.
 
 | Craft field | Kind | Rust | Go | Column |
 |---|---|---|---|---|
-| Plain Text, Email, URL | text | `Option<String>` | `*string` | text |
-| CKEditor / Redactor | richText | `Option<String>` (reference tags resolved) | `*string` | text |
+| Plain Text, Email | text | `Option<String>` | `*string` | text |
+| CKEditor, Markdown | richText | `Option<String>` (HTML; reference tags resolved, Markdown rendered) | `*string` | text |
 | Number (no decimals), Range | integer | `Option<i64>` | `*int64` | bigint |
 | Number (decimals) | float | `Option<f64>` | `*float64` | double |
 | Lightswitch | boolean | `bool` | `bool` | boolean |
@@ -120,7 +126,7 @@ entries, drafts and revisions are never published. Dates are stored in UTC.
 | Dropdown, Radio, Button Group | option | `Option<String>` | `*string` | varchar |
 | Checkboxes, Multi-select | options | `Json<Vec<String>>` | `db.JSON[[]string]` | json |
 | Color | color | `Option<String>` | `*string` | varchar |
-| Entries, Assets, Users, Categories, Tags | relation | `Json<Vec<i64>>` (element IDs, in order) | `db.JSON[[]int64]` | json |
+| Entries, Assets, Users | relation | `Json<Vec<i64>>` (element IDs, in order) | `db.JSON[[]int64]` | json |
 | Matrix, Content Block | blocks | `Json<Vec<…Enum>>` | `db.JSON[[]…]` | json |
 | Table | table | `Json<Vec<Map<String, Value>>>` | `db.JSON[[]map[string]any]` | json |
 | Link | link | `Option<Json<Link>>` | `*db.JSON[Link]` | json |
@@ -142,21 +148,24 @@ sites, publish to tables.
 ## Command line
 
 ```sh
-php craft dovetail/contract                          # what's published, what would change
-php craft dovetail/contract --fail-on-changes        # exit 1 if the model has drifted (CI)
-php craft dovetail/contract/publish --yes [--now]    # publish; --now fills tables without the queue
-php craft dovetail/contract/export [--draft] [--file=contract.json]
-php craft dovetail/generate rust|go [--output=path] [--draft] [--check]
-php craft dovetail/sync [--type=blog.article]        # refill from scratch
-php craft dovetail/sync/element 42
+php artisan dovetail:contract                          # what's published, what would change
+php artisan dovetail:contract --fail-on-changes        # exit 1 if the model has drifted (CI)
+php artisan dovetail:contract:publish --yes [--now]    # publish; --now fills tables without the queue
+php artisan dovetail:contract:export [--draft] [--file=contract.json]
+php artisan dovetail:generate rust|go [--output=path] [--draft] [--check]
+php artisan dovetail:sync [--type=blog.article]        # refill from scratch
+php artisan dovetail:sync:element 42
 ```
 
-`dovetail/generate rust --output=… --check` exits 1 when the committed file doesn't match the
+Dovetail 5's command names still work through `php craft` (`php craft dovetail/contract/publish`).
+
+`dovetail:generate rust --output=… --check` exits 1 when the committed file doesn't match the
 published contract. Put it in CI next to your Rust build.
 
 ## Settings
 
-All of these can be set in `config/dovetail.php`:
+Under **Settings → Plugins → Dovetail**. All of them can also be set in `config/craft/dovetail.php`,
+which wins over the control panel:
 
 ```php
 return [
@@ -180,8 +189,9 @@ on production after a deploy is the normal workflow.
 
 ## Limits
 
-- Users aren't published. Relations to users carry IDs only. The same goes for categories and
-  tags: their IDs are published, but they get no tables of their own.
+- Users aren't published. Relations to users carry IDs only.
+- Craft 6 has no categories or tags. A contract published on Craft 5 that related to them is read
+  as before, but the next publish on Craft 6 reports those fields as changed.
 - The assets table carries file data (`url`, `width`, `height`, `alt`…), not the custom fields of
   asset field layouts.
 - A relation lists only targets that are live in that site. Matrix blocks list only enabled ones.
@@ -192,10 +202,24 @@ on production after a deploy is the normal workflow.
 Running the tests needs Docker. They don't need PHP, Rust or Go on the host.
 
 ```sh
-vendor/bin/phpunit                                  # contract, differ and generators (no Craft)
+vendor/bin/pest                                     # core + Craft 6 on in-memory SQLite
 tests/compile/run.sh                                # generated code vs. the real crates
-tests/integration/run.sh ~/Sites/your-ddev-site     # 59 checks in a real Craft site (needs Archie)
-tests/runtime/run.sh ~/Sites/your-ddev-site         # real Laravel Rust and Go apps read every row
+ddev exec php /path/to/craft-dovetail/tests/Harness/check.php   # 69 checks on a real Craft 6 site (MySQL)
+tests/runtime/run.sh ~/Sites/your-craft6-ddev-site  # real Laravel Rust and Go apps read every row
 ```
+
+The Harness check builds and removes its own content model, volume and second site; on a shared
+site, run it under whatever lock the site uses.
+
+## Troubleshooting
+
+- **Saves don't reach the tables.** Syncs go through the queue; make sure a worker is running
+  (`php artisan queue:work`), or turn off **Use the queue**. `php artisan dovetail:sync` refills
+  everything.
+- **“The tables were last published from contract …”** The tables and the history disagree, for
+  example after restoring a database. Publish again, or run `dovetail:sync`.
+- **Settings don't save.** With `allowAdminChanges` off, plugin settings are read-only. Use
+  `config/craft/dovetail.php`.
+- **Upgrading from Craft 5:** see [UPGRADING.md](UPGRADING.md).
 
 Full documentation: [justinholt.com/plugins/craft-dovetail](https://justinholt.com/plugins/craft-dovetail/docs)

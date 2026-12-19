@@ -1,0 +1,23 @@
+{# Dovetail → History #}
+{% include 'dovetail/_styles' %}
+<div class="dovetail" id="dovetail-history">
+  <craft-pane>
+    {% if rows %}
+      <table class="cp-table">
+        <thead><tr><th>{{ 'Published (UTC)'|t('dovetail') }}</th><th>{{ 'Contract'|t('dovetail') }}</th><th>{{ 'By'|t('dovetail') }}</th><th>{{ 'Note'|t('dovetail') }}</th></tr></thead>
+        <tbody>
+        {% for row in rows %}
+          <tr>
+            <td><a href="{{ cpUrl('dovetail/history/' ~ row.id) }}">{{ row.dateCreated }}</a></td>
+            <td><code>{{ row.hash|slice(0, 12) }}</code>{% if loop.first %} <span class="sev sev--additive"></span>{{ 'current'|t('dovetail') }}{% endif %}</td>
+            <td>{{ row.by ?? 'Console'|t('dovetail') }}</td>
+            <td>{{ row.note }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <craft-empty label="{{ 'Nothing has been published yet.'|t('dovetail') }}"></craft-empty>
+    {% endif %}
+  </craft-pane>
+</div>

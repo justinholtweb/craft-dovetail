@@ -9,16 +9,16 @@
  */
 
 spl_autoload_register(static function(string $class): void {
-    $prefix = 'justinholtweb\\dovetail\\';
+    $prefix = 'JustinHoltWeb\\Dovetail\\';
     if (str_starts_with($class, $prefix)) {
         require __DIR__ . '/../../src/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
     }
 });
 
-use justinholtweb\dovetail\contract\Contract;
-use justinholtweb\dovetail\contract\Kind;
-use justinholtweb\dovetail\generators\GoGenerator;
-use justinholtweb\dovetail\generators\RustGenerator;
+use JustinHoltWeb\Dovetail\Contract\Contract;
+use JustinHoltWeb\Dovetail\Contract\Kind;
+use JustinHoltWeb\Dovetail\Generators\GoGenerator;
+use JustinHoltWeb\Dovetail\Generators\RustGenerator;
 
 [, $contractFile, $rustOut, $goOut] = $argv;
 $contract = Contract::fromJson(file_get_contents($contractFile));

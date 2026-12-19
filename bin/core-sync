@@ -1,0 +1,16 @@
+#!/bin/bash
+# Copies Dovetail's shared core (contract model, differ, generators, fixture) from the Craft 5
+# checkout into this Craft 6 one, changing only namespaces, then reports any drift.
+# Usage: bin/core-sync [path-to-craft-5-checkout]   (default ~/Sites/craft-dovetail)
+set -euo pipefail
+src=${1:-$HOME/Sites/craft-dovetail}
+dst=$(cd "$(dirname "$0")/.." && pwd)
+ns() { sed -e 's/justinholtweb\\dovetail\\contract/JustinHoltWeb\\Dovetail\\Contract/g' \
+           -e 's/justinholtweb\\dovetail\\generators/JustinHoltWeb\\Dovetail\\Generators/g' "$1"; }
+for f in "$src"/src/contract/*.php; do ns "$f" > "$dst/src/Contract/$(basename "$f")"; done
+for f in "$src"/src/generators/*.php; do ns "$f" > "$dst/src/Generators/$(basename "$f")"; done
+ns "$src/tests/fixtures/contract.php" > "$dst/tests/fixtures/contract.php"
+for f in "$src"/tests/unit/*.php; do
+  ns "$f" | sed -e 's/justinholtweb\\dovetail\\tests\\unit/JustinHoltWeb\\Dovetail\\Tests\\Core/' > "$dst/tests/Core/$(basename "$f")"
+done
+echo "core synced from $src"

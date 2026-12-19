@@ -1,0 +1,23 @@
+{# Shared styles. Craft 6's CP has no `.data`/`.pane` classes; these use its custom properties with fallbacks. #}
+<style>
+  .dovetail { display: grid; gap: 1.5rem; }
+  .dovetail h2 { font-size: 1.15rem; font-weight: 600; margin: 0 0 .5rem; }
+  .dovetail h3 { font-size: 1rem; font-weight: 600; margin: 1.25rem 0 .5rem; }
+  .dovetail .light { opacity: .7; }
+  .dovetail table { width: 100%; border-collapse: collapse; }
+  .dovetail th, .dovetail td { text-align: left; padding: .35rem .75rem .35rem 0; vertical-align: top; }
+  .dovetail th { font-weight: 600; }
+  .dovetail dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 0; }
+  .dovetail dt { font-weight: 600; }
+  .dovetail dd { margin: 0; }
+  .dovetail .sev { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .4rem; background: var(--gray-300, #cdd8e4); }
+  .dovetail .sev--breaking { background: var(--red-500, #cf1124); }
+  .dovetail .sev--additive { background: var(--green-500, #27ab83); }
+  .dovetail form { display: grid; gap: .75rem; max-width: 40rem; }
+  .dovetail label { display: grid; gap: .3rem; font-weight: 600; }
+  .dovetail input[type=text] { max-width: 32rem; }
+  .dovetail .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .dovetail pre { max-height: 70vh; overflow: auto; padding: 12px; border-radius: 4px; background: var(--gray-050, #f3f7fc); font-size: 12px; line-height: 1.5; }
+  .dovetail .tabs { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .dovetail .tabs a[aria-current] { font-weight: 600; text-decoration: underline; }
+</style>

@@ -1,0 +1,11 @@
+{
+    "preset": "laravel",
+    "exclude": [
+        "src/Contract",
+        "src/Generators",
+        "tests/fixtures",
+        "tests/Core",
+        "tests/compile",
+        "tests/runtime"
+    ]
+}
