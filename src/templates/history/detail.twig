@@ -1,0 +1,18 @@
+{% extends "_layouts/cp" %}
+
+{% set title = "Contract {hash}"|t('dovetail', {hash: contract.shortHash()}) %}
+{% set selectedSubnavItem = 'history' %}
+{% set crumbs = [{label: 'History'|t('dovetail'), url: url('dovetail/history')}] %}
+
+{% block actionButton %}
+    <a class="btn" href="{{ url('dovetail/history/' ~ id, {download: 1}) }}">{{ "Download JSON"|t('dovetail') }}</a>
+{% endblock %}
+
+{% block content %}
+    <div class="pane">
+        <p>{{ "Published {date}. {breaking} breaking, {additive} additive, {cosmetic} cosmetic change(s) from the contract before it."|t('dovetail', tally|merge({date: contract.publishedAt|datetime('short')})) }}</p>
+        {% if changes %}
+            {% include 'dovetail/_includes/changes' with {changes: changes} only %}
+        {% endif %}
+    </div>
+{% endblock %}

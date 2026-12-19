@@ -1,0 +1,86 @@
+archie: 1
+name: Dovetail integration fixture
+description: >-
+  Every field kind Dovetail publishes, in one channel section with two entry types and a Matrix
+  field whose blocks nest a second Matrix. Applied with Archie by tests/integration/run.sh and
+  removed again afterwards.
+
+fields:
+  - { handle: dvtText, name: Text, type: 'craft\fields\PlainText' }
+  - { handle: dvtInt, name: Count, type: 'craft\fields\Number', settings: { decimals: 0 } }
+  - { handle: dvtFloat, name: Ratio, type: 'craft\fields\Number', settings: { decimals: 2 } }
+  - { handle: dvtSwitch, name: Switch, type: 'craft\fields\Lightswitch' }
+  - { handle: dvtDate, name: When, type: 'craft\fields\Date', settings: { showDate: true, showTime: true } }
+  - handle: dvtDropdown
+    name: Dropdown
+    type: 'craft\fields\Dropdown'
+    settings:
+      options:
+        - { label: Red, value: red, default: '' }
+        - { label: Blue, value: blue, default: '' }
+  - handle: dvtChecks
+    name: Checks
+    type: 'craft\fields\Checkboxes'
+    settings:
+      options:
+        - { label: One, value: one, default: '' }
+        - { label: Two, value: two, default: '' }
+        - { label: Three, value: three, default: '' }
+  - { handle: dvtColor, name: Color, type: 'craft\fields\Color', settings: { allowCustomColors: true } }
+  - handle: dvtTable
+    name: Table
+    type: 'craft\fields\Table'
+    settings:
+      columns:
+        col1: { heading: Key, handle: key, type: singleline }
+        col2: { heading: Value, handle: value, type: number }
+  - { handle: dvtLink, name: Link, type: 'craft\fields\Link', settings: { types: [url, entry] } }
+  - { handle: dvtMoney, name: Price, type: 'craft\fields\Money', settings: { currency: USD } }
+  - { handle: dvtImage, name: Image, type: 'craft\fields\Assets', settings: { sources: '*' } }
+  - { handle: dvtRelated, name: Related, type: 'craft\fields\Entries', settings: { sources: '*' } }
+  - { handle: dvtRich, name: Rich, type: 'craft\ckeditor\Field' }
+  - { handle: dvtCaption, name: Caption, type: 'craft\fields\PlainText' }
+  - handle: dvtInner
+    name: Inner blocks
+    type: 'craft\fields\Matrix'
+    settings: { entryTypes: [dvtNote] }
+  - handle: dvtBody
+    name: Body
+    type: 'craft\fields\Matrix'
+    settings: { entryTypes: [dvtTextBlock, dvtGallery] }
+
+entryTypes:
+  - handle: dvtNote
+    name: Note
+    hasTitleField: false
+    fieldLayout:
+      - { name: Content, fields: [dvtCaption] }
+  - handle: dvtTextBlock
+    name: Text block
+    hasTitleField: false
+    fieldLayout:
+      - { name: Content, fields: [dvtRich, dvtSwitch] }
+  - handle: dvtGallery
+    name: Gallery
+    hasTitleField: false
+    fieldLayout:
+      - { name: Content, fields: [dvtImage, dvtInner] }
+  - handle: dvtArticle
+    name: Article
+    fieldLayout:
+      - name: Content
+        fields: [dvtText, dvtInt, dvtFloat, dvtSwitch, dvtDate, dvtDropdown, dvtChecks, dvtColor, dvtTable, dvtLink, dvtMoney, dvtImage, dvtRelated, dvtRich, dvtBody]
+  - handle: dvtBrief
+    name: Brief
+    fieldLayout:
+      - { name: Content, fields: [dvtText] }
+
+sections:
+  - handle: dvtNews
+    name: Dovetail News
+    type: channel
+    entryTypes: [dvtArticle, dvtBrief]
+    siteSettings:
+      '*':
+        uriFormat: 'dvt-news/{slug}'
+        template: ''

@@ -1,0 +1,33 @@
+{% extends "_layouts/cp" %}
+
+{% set title = "History"|t('dovetail') %}
+{% set selectedSubnavItem = 'history' %}
+
+{% block content %}
+    <div class="pane">
+        {% if rows %}
+            <table class="data fullwidth">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ "Published"|t('dovetail') }}</th>
+                        <th scope="col">{{ "Contract"|t('dovetail') }}</th>
+                        <th scope="col">{{ "By"|t('dovetail') }}</th>
+                        <th scope="col">{{ "Note"|t('dovetail') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            <td><a href="{{ url('dovetail/history/' ~ row.id) }}">{{ row.dateCreated|datetime('short') }}</a></td>
+                            <td><code>{{ row.hash|slice(0, 12) }}</code>{% if loop.first %} <span class="status green"></span>{{ "current"|t('dovetail') }}{% endif %}</td>
+                            <td>{{ row.publishedById and users[row.publishedById] ? users[row.publishedById].friendlyName : 'Console'|t('dovetail') }}</td>
+                            <td>{{ row.note }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="light">{{ "Nothing has been published yet."|t('dovetail') }}</p>
+        {% endif %}
+    </div>
+{% endblock %}

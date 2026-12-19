@@ -1,0 +1,147 @@
+{% extends "_layouts/cp" %}
+{% import "_includes/forms" as forms %}
+
+{% set title = "Contract"|t('dovetail') %}
+{% set selectedSubnavItem = 'contract' %}
+
+{% block actionButton %}
+    <a class="btn" href="{{ actionUrl('dovetail/contract/download', published ? {} : {draft: 1}) }}">{{ "Download contract"|t('dovetail') }}</a>
+{% endblock %}
+
+{% block content %}
+    <div class="pane">
+        <h2>{{ "Published"|t('dovetail') }}</h2>
+        {% if published %}
+            <dl class="meta">
+                <div class="data">
+                    <dt class="heading">{{ "Contract"|t('dovetail') }}</dt>
+                    <dd class="value"><code title="{{ published.hash() }}">{{ published.shortHash() }}</code></dd>
+                </div>
+                <div class="data">
+                    <dt class="heading">{{ "Published"|t('dovetail') }}</dt>
+                    <dd class="value">{{ published.publishedAt|datetime('short') }}</dd>
+                </div>
+                <div class="data">
+                    <dt class="heading">{{ "Publishes to"|t('dovetail') }}</dt>
+                    <dd class="value">{{ {tables: 'Tables'|t('dovetail'), json: 'JSON files'|t('dovetail'), both: 'Tables and JSON files'|t('dovetail')}[settings.publishTo] }}</dd>
+                </div>
+                <div class="data">
+                    <dt class="heading">{{ "Types"|t('dovetail') }}</dt>
+                    <dd class="value">{{ published.tableTypes()|length }} {{ "tables"|t('dovetail') }}, {{ published.blockTypes()|length }} {{ "block types"|t('dovetail') }}</dd>
+                </div>
+            </dl>
+            {% if meta.contract_hash is defined and meta.contract_hash != published.hash() and settings.publishTo != 'json' %}
+                <p class="error">{{ "The tables were last published from contract {hash}, not this one. Publish again or run `php craft dovetail/sync`."|t('dovetail', {hash: meta.contract_hash|slice(0, 12)})|md(inlineOnly=true) }}</p>
+            {% endif %}
+        {% else %}
+            <p>{{ "Nothing is published yet. Publishing creates a read-only table for each section’s entry types (and one for assets), fills them, and fixes the types your Rust or Go code is generated from."|t('dovetail') }}</p>
+        {% endif %}
+    </div>
+
+    <div class="pane">
+        <h2>{{ "Changes since the last publish"|t('dovetail') }}</h2>
+
+        {% if changes is empty %}
+            <p class="light">{{ "The live content model matches the published contract."|t('dovetail') }}</p>
+        {% else %}
+            <p>
+                {{ "{breaking} breaking, {additive} additive, {cosmetic} cosmetic."|t('dovetail', tally) }}
+                {% if tally.breaking %}
+                    {{ "Code generated from the current contract won’t match the tables after this publish: regenerate and deploy it alongside."|t('dovetail') }}
+                {% endif %}
+            </p>
+            {% include 'dovetail/_includes/changes' with {changes: changes} only %}
+        {% endif %}
+
+        <form method="post" accept-charset="UTF-8" class="dovetail-publish">
+            {{ csrfInput() }}
+            {{ actionInput('dovetail/contract/publish') }}
+            {{ redirectInput('dovetail') }}
+
+            {{ forms.textField({
+                label: 'Note'|t('dovetail'),
+                instructions: 'Optional. Shown in History.'|t('dovetail'),
+                name: 'note',
+                maxlength: 255,
+            }) }}
+
+            {% if tally.breaking %}
+                {{ forms.checkboxField({
+                    label: 'I’ll regenerate the code that reads these tables'|t('dovetail'),
+                    name: 'confirmBreaking',
+                    value: 1,
+                }) }}
+            {% endif %}
+
+            <div class="buttons">
+                <button type="submit" class="btn submit">{{ published ? 'Publish changes'|t('dovetail') : 'Publish contract'|t('dovetail') }}</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="pane">
+        <h2>{{ published ? 'Published types'|t('dovetail') : 'Types the first publish will create'|t('dovetail') }}</h2>
+
+        {% for key, type in shown.tableTypes() %}
+            <h3 id="{{ key|id }}">
+                {{ type.name }}
+                <span class="light">· <code>{{ shown.tableName(type) }}</code>
+                {% if counts[key] is defined %}
+                    · {{ counts[key] is null ? 'not created'|t('dovetail') : '{n, plural, =1{# row} other{# rows}}'|t('dovetail', {n: counts[key]}) }}
+                {% endif %}</span>
+            </h3>
+            {% if type.fields is empty %}
+                <p class="light">{{ type.role == 'asset' ? 'Every asset in the published volumes, with its URL, size and dimensions.'|t('dovetail') : 'No custom fields.'|t('dovetail') }}</p>
+            {% else %}
+                <table class="data fullwidth">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ "Field"|t('dovetail') }}</th>
+                            <th scope="col">{{ "Column"|t('dovetail') }}</th>
+                            <th scope="col">{{ "Kind"|t('dovetail') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for field in type.fields %}
+                            <tr>
+                                <td>{{ field.label ?: field.handle }} <span class="light"><code>{{ field.handle }}</code></span></td>
+                                <td><code>{{ field.column }}</code></td>
+                                <td>
+                                    {{ field.kind }}
+                                    {% if field.target %}<span class="light">→ {{ field.target }}</span>{% endif %}
+                                    {% if field.blockEnum %}<span class="light">({{ field.blockEnum }})</span>{% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        {% endfor %}
+
+        {% if shown.blockTypes() is not empty %}
+            <h3>{{ "Block types"|t('dovetail') }}</h3>
+            <p class="light">{{ "Nested entries live inside their owner’s JSON column, not in tables of their own."|t('dovetail') }}</p>
+            <ul>
+                {% for type in shown.blockTypes() %}
+                    <li><strong>{{ type.name }}</strong> <code>{{ type.entryType }}</code> · {{ '{n, plural, =1{# field} other{# fields}}'|t('dovetail', {n: type.fields|length}) }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+    {% if published %}
+        <div class="pane">
+            <h2>{{ "Refill"|t('dovetail') }}</h2>
+            <p>{{ "Saves keep the tables current. Refill rebuilds every row from scratch, for example after changing published sections’ content in bulk with sync turned off."|t('dovetail') }}</p>
+            {% if jsonFiles is not null %}
+                <p class="light">{{ "JSON files: {n}"|t('dovetail', {n: jsonFiles|keys|join(', ') ?: '—'}) }}</p>
+            {% endif %}
+            <form method="post" accept-charset="UTF-8">
+                {{ csrfInput() }}
+                {{ actionInput('dovetail/contract/resync') }}
+                {{ redirectInput('dovetail') }}
+                <button type="submit" class="btn">{{ "Refill all"|t('dovetail') }}</button>
+            </form>
+        </div>
+    {% endif %}
+{% endblock %}

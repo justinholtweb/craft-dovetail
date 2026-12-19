@@ -1,0 +1,29 @@
+{# A list of graded contract changes. Expects `changes`. #}
+<table class="data fullwidth">
+    <thead>
+        <tr>
+            <th scope="col">{{ "Change"|t('dovetail') }}</th>
+            <th scope="col">{{ "Type"|t('dovetail') }}</th>
+            <th scope="col">{{ "Effect"|t('dovetail') }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for change in changes %}
+            <tr>
+                <td>{{ change.message|md(inlineOnly=true) }}</td>
+                <td><code>{{ change.type }}</code></td>
+                <td>
+                    {% switch change.severity %}
+                        {% case 'breaking' %}
+                            <span class="status red"></span>{{ "Breaking"|t('dovetail') }}
+                        {% case 'additive' %}
+                            <span class="status green"></span>{{ "Additive"|t('dovetail') }}
+                        {% default %}
+                            <span class="status"></span>{{ "Cosmetic"|t('dovetail') }}
+                    {% endswitch %}
+                    {% if change.rebuildsTable %}<span class="light">· {{ "rebuilds the table"|t('dovetail') }}</span>{% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>

@@ -1,0 +1,118 @@
+{% extends "_layouts/cp" %}
+{% import "_includes/forms" as forms %}
+
+{% set title = "Settings"|t('dovetail') %}
+{% set selectedSubnavItem = 'settings' %}
+
+{% macro overrideNotice(name, overrides) %}
+    {% if name in overrides %}
+        <p class="warning">{{ "Set in `config/dovetail.php`; that value wins."|t('dovetail')|md(inlineOnly=true) }}</p>
+    {% endif %}
+{% endmacro %}
+
+{% block content %}
+    {% if not allowAdminChanges %}
+        <p class="warning">{{ "Admin changes are off in this environment, so these settings are read-only here. Use `config/dovetail.php`, or change them where admin changes are allowed."|t('dovetail')|md(inlineOnly=true) }}</p>
+    {% endif %}
+
+    <form method="post" accept-charset="UTF-8">
+        {{ csrfInput() }}
+        {{ actionInput('dovetail/settings/save') }}
+        {{ redirectInput('dovetail/settings') }}
+
+        <div class="pane">
+            {{ forms.selectField({
+                label: 'Publish to'|t('dovetail'),
+                instructions: 'Tables are what generated Rust and Go models read. JSON files suit readers without database access, on small and medium sites.'|t('dovetail'),
+                name: 'settings[publishTo]',
+                value: settings.publishTo,
+                options: [
+                    {label: 'Read-only tables'|t('dovetail'), value: 'tables'},
+                    {label: 'JSON files'|t('dovetail'), value: 'json'},
+                    {label: 'Both'|t('dovetail'), value: 'both'},
+                ],
+                errors: settings.getErrors('publishTo'),
+                disabled: not allowAdminChanges,
+            }) }}
+            {{ _self.overrideNotice('publishTo', overrides) }}
+
+            {{ forms.checkboxSelectField({
+                label: 'Sections'|t('dovetail'),
+                instructions: 'Each entry type of each section gets its own table.'|t('dovetail'),
+                name: 'settings[sections]',
+                values: settings.sections == '*' ? '*' : settings.sections,
+                options: sectionOptions,
+                showAllOption: true,
+                disabled: not allowAdminChanges,
+            }) }}
+            {{ _self.overrideNotice('sections', overrides) }}
+
+            {{ forms.lightswitchField({
+                label: 'Publish assets'|t('dovetail'),
+                instructions: 'A shared assets table, so the IDs in asset fields can be resolved to URLs and dimensions.'|t('dovetail'),
+                name: 'settings[publishAssets]',
+                on: settings.publishAssets,
+                disabled: not allowAdminChanges,
+            }) }}
+
+            {{ forms.checkboxSelectField({
+                label: 'Volumes'|t('dovetail'),
+                name: 'settings[volumes]',
+                values: settings.volumes == '*' ? '*' : settings.volumes,
+                options: volumeOptions,
+                showAllOption: true,
+                disabled: not allowAdminChanges,
+            }) }}
+
+            {{ forms.autosuggestField({
+                label: 'JSON path'|t('dovetail'),
+                instructions: 'Where JSON files are written. Keep it outside the web root unless the content is public anyway.'|t('dovetail'),
+                name: 'settings[jsonPath]',
+                value: settings.jsonPath,
+                suggestEnvVars: true,
+                suggestAliases: true,
+                errors: settings.getErrors('jsonPath'),
+                disabled: not allowAdminChanges,
+            }) }}
+        </div>
+
+        <div class="pane">
+            {{ forms.lightswitchField({
+                label: 'Sync on save'|t('dovetail'),
+                instructions: 'Re-publish entries and assets as they’re saved, moved and deleted.'|t('dovetail'),
+                name: 'settings[autoSync]',
+                on: settings.autoSync,
+                disabled: not allowAdminChanges,
+            }) }}
+
+            {{ forms.lightswitchField({
+                label: 'Use the queue'|t('dovetail'),
+                instructions: 'Off, saves are synced before the response is sent.'|t('dovetail'),
+                name: 'settings[useQueue]',
+                on: settings.useQueue,
+                disabled: not allowAdminChanges,
+            }) }}
+
+            {{ forms.selectField({
+                label: 'Default language'|t('dovetail'),
+                instructions: 'The Code screen opens on this one. Rust (Laravel Rust) is recommended.'|t('dovetail'),
+                name: 'settings[defaultLanguage]',
+                value: settings.defaultLanguage,
+                options: languages,
+                disabled: not allowAdminChanges,
+            }) }}
+
+            {{ forms.textField({
+                label: 'Go package'|t('dovetail'),
+                name: 'settings[goPackage]',
+                value: settings.goPackage,
+                errors: settings.getErrors('goPackage'),
+                disabled: not allowAdminChanges,
+            }) }}
+        </div>
+
+        {% if allowAdminChanges %}
+            <button type="submit" class="btn submit">{{ "Save"|t('dovetail') }}</button>
+        {% endif %}
+    </form>
+{% endblock %}
